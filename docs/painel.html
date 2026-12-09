@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123e49">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel · Avaliação das CAFs municipais</title>
+<style>
+:root{color-scheme:light;--ink:#142d3c;--mut:#526772;--teal:#006b65;--mist:#e9f6f1;--line:#dce5e6;--bg:#f4f7f7;--err:#a82e32;
+ /* Grafico: superficie, tinta e marcas (paleta validada: categorico, ordinal e status) */
+ --surface-1:#ffffff;--grid:#e7e7e7;--axis:#c2c2c2;--text-secondary:#5b6f78;
+ --s-sim:#257de0;--s-nao:#f47230;--s-3:#00b894;--s-4:#f2a600;--s-na:#c9d0d3;
+ --o-1:#84b9f3;--o-2:#519ced;--o-3:#257de0;--o-4:#1b64be;--o-5:#0e3d7e;
+ --o4-1:#84b9f3;--o4-2:#519ced;--o4-3:#2370cd;--o4-4:#0f4a96;
+ --env:#1b64be;--and:#84b9f3;--track:#e9eef0;
+ --good:#0aac23;--warning:#fbb315;
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;color:var(--ink);background:var(--bg);text-rendering:optimizeLegibility}
+*{box-sizing:border-box}body{margin:0;background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer;color:inherit;border:0;background:none}button:disabled{cursor:default;opacity:.6}h1,h2,h3,p{margin:0}a{color:var(--teal)}:focus-visible{outline:3px solid #117abe;outline-offset:3px}button:hover:not(:disabled){filter:brightness(.95)}
+.wrapper{width:min(1184px,calc(100% - 64px));margin-inline:auto}.skip{position:absolute;z-index:8;transform:translateY(-140%);padding:12px;background:white}.skip:focus{transform:none}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ico{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:none}*[hidden]{display:none!important}
+header{background:#fff;border-top:4px solid #0d5759;border-bottom:1px solid var(--line)}.brandbar{display:flex;align-items:center;gap:16px;min-height:83px;padding:10px 0}.logos{display:flex;gap:14px;align-items:center}.logos img{height:46px;width:auto;object-fit:contain}.logos img+img{height:39px}
+.institution{border-left:1px solid #d0dbdc;padding-left:16px;display:grid;gap:2px;font-size:.68rem;letter-spacing:.048em;line-height:1.31;font-weight:650;color:#415762}.institution strong{color:#1c3740;font-size:.81rem;letter-spacing:.025em;font-weight:780}
+.toplinks{margin-left:auto;display:flex;align-items:center;gap:8px}.help{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;padding:9px 13px;border:1px solid var(--line);background:#fff;border-radius:8px;text-decoration:none;color:inherit}.help .ico{width:17px;height:17px}
+.crumb{display:flex;align-items:center;gap:9px;color:#5b707a;font-size:.8rem;padding:18px 1px 15px}.crumb b{font-weight:600;color:#294d52}.crumb .ico{width:15px;height:15px}.crumb a{color:inherit;text-decoration:none}
+.hero{position:relative;overflow:hidden;background:linear-gradient(103deg,#103641 2%,#154d52 67%,#20645f);color:#fff;border-radius:15px}.herotext{padding:22px 30px 24px}
+.over{display:flex;align-items:center;gap:8px;letter-spacing:.13em;text-transform:uppercase;font-size:.73rem;font-weight:750;line-height:1.4;color:#30605f}.over .ico{width:16px;height:16px}.over.light{color:#a9e7d5}.dash{display:inline-block;width:23px;height:3px;border-radius:3px;background:currentColor}
+.hero h1{font-size:clamp(1.7rem,2.8vw,2.3rem);letter-spacing:-.045em;line-height:1.13;margin:6px 0 7px;font-weight:700}.hero p{max-width:640px;color:#d9eae8;line-height:1.5;font-size:.98rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #19393506;min-width:0}
+.cardHead{padding:24px 28px 18px;border-bottom:1px solid var(--line)}.cardHeadTop{display:flex;gap:14px;align-items:center}.iconBox{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:13px;background:var(--mist);color:#147266}.iconBox .ico{width:25px;height:25px}
+.card h2,dialog h2{font-size:clamp(1.25rem,1.9vw,1.55rem);line-height:1.2;letter-spacing:-.03em}.cardHead p{margin-top:10px;color:var(--mut);line-height:1.5;font-size:.95rem}.content{padding:22px 28px 24px}
+.field{display:block}.fields{display:grid;gap:18px}.lbl{display:block;margin:0 0 8px;font-weight:650;font-size:1rem;color:#1c3742}
+.boxinput{position:relative;display:flex;align-items:center}.boxinput>.ico{position:absolute;left:13px;pointer-events:none;width:18px;color:#5c747a}.boxinput input{appearance:none;width:100%;height:47px;padding:9px 13px 9px 40px;border:1px solid #b9c8cc;border-radius:7px;color:var(--ink);background:white;font-size:1rem}.boxinput input:focus{border-color:#148378}
+.note{background:#f3f8f7;color:#37585c;border:1px solid #dfebe7;border-radius:8px;display:flex;gap:9px;align-items:flex-start;font-size:.86rem;line-height:1.45;padding:12px 14px;margin-top:16px}.note .ico{width:17px;height:17px;margin-top:2px}.bad-note{background:#fbefef;border-color:#ecc9c9;color:#8f2a2e}
+.primary,.secondary,.quiet{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:7px;min-height:42px;padding:9px 16px;line-height:1.3;font-size:.9rem;font-weight:680;text-decoration:none}.primary{background:var(--teal);color:white;border:1px solid #00655e}.secondary{background:white;border:1px solid #bccccf}.quiet{padding-inline:8px;color:#46636a}.primary .ico,.secondary .ico{width:18px;height:18px}
+.login{max-width:520px;margin:24px auto 40px}.loginActions{display:flex;justify-content:flex-end;margin-top:20px}
+#painel{margin:20px 0 36px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}.filters label{display:grid;gap:5px;font-size:.76rem;font-weight:700;color:#3c5660;letter-spacing:.02em}
+.filters select,.filters input{height:40px;border:1px solid #b9c8cc;border-radius:7px;padding:6px 10px;background:#fff;color:var(--ink);font-size:.92rem;min-width:150px;font-weight:400}.filters input{min-width:200px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.stamp{font-size:.78rem;color:var(--mut);margin-right:4px}
+#dash{transition:opacity .2s}#dash.loading{opacity:.55;pointer-events:none}
+.kpis{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;align-content:start;gap:6px;min-width:0}
+.tile .tl{font-size:.8rem;font-weight:700;color:#3c5660}.tile .tv{font-size:2rem;font-weight:700;letter-spacing:-.03em;line-height:1.1}.tile.hero-tile .tv{font-size:3.1rem}.tile .ts{font-size:.8rem;color:var(--mut);line-height:1.4}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+figure.card{margin:0}.chartHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:18px 20px 4px}.chartHead h2{font-size:1.06rem;letter-spacing:-.01em;line-height:1.3}.chartHead p{font-size:.82rem;color:var(--mut);margin-top:3px;line-height:1.4}
+.tbtn{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:650;color:var(--teal);padding:6px 8px;border-radius:6px;white-space:nowrap}.tbtn .ico{width:16px;height:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 20px 0;font-size:.78rem;color:var(--text-secondary)}.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}.sw.track,.tip .key.track{box-shadow:inset 0 0 0 1px #b9c4c8}
+.recentes{border-top:1px solid var(--line);margin:0 20px;padding:12px 0 14px}.recentes h3{font-size:.84rem;font-weight:700;color:#3c5660;margin-bottom:4px}.recentes ol{list-style:none;margin:0;padding:0}
+.recentes li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 0;border-top:1px solid #edf2f2;font-size:.84rem}.recentes li:first-child{border-top:0}.recentes li>span:first-child{min-width:0}.recentes .linkbtn{padding:0;font-size:.86rem;text-align:left}.recentes small{color:var(--mut);font-size:.76rem;margin-left:8px}.recentes .when{color:var(--mut);font-size:.78rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chartBody{padding:10px 20px 18px}.empty{padding:26px 10px;text-align:center;color:var(--mut);font-size:.9rem;line-height:1.5}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:6px 6px;margin:0 -6px;border-radius:7px;cursor:pointer}.mrow:hover,.mrow:focus-visible{background:#f2f7f7}
+.mname{font-size:.84rem;line-height:1.25}.mname small{display:block;color:var(--mut);font-size:.72rem}
+.mbar,.sbar,.tmeter{display:flex;gap:2px;overflow:hidden}.mbar{height:14px;border-radius:4px}.sbar,.tmeter{height:8px;border-radius:999px}.mbar i,.sbar i,.tmeter i{display:block;height:100%;flex-basis:0;flex-shrink:1}.mbar:empty,.sbar:empty,.tmeter:empty{background:var(--track)}
+.mval,.qfig{font-size:.84rem;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.lineChart svg{display:block;width:100%;height:auto;overflow:visible}.lineChart text{font-size:11px;fill:var(--text-secondary);font-variant-numeric:tabular-nums}.lineChart .endlab{font-size:12px;font-weight:700;fill:var(--ink)}
+.lineChart:focus-visible{outline:3px solid #117abe;outline-offset:4px;border-radius:6px}
+.qhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 20px}.qhead select{height:38px;border:1px solid #b9c8cc;border-radius:7px;padding:5px 10px;background:#fff;font-size:.9rem;max-width:100%}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,36%) 60px;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid #edf2f2}.qrow:first-child{border-top:0}
+.qtext{font-size:.84rem;line-height:1.38}.qidx{font-weight:650;color:#587278;font-size:.72rem;margin-right:6px;font-variant-numeric:tabular-nums}
+.qleg{grid-column:2/4;display:flex;flex-wrap:wrap;gap:3px 12px;font-size:.74rem;color:var(--text-secondary)}.qleg span{display:inline-flex;align-items:center;gap:5px}.qnum{grid-column:2/4;font-size:.84rem;color:var(--ink)}
+.tablehead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end;padding:18px 20px 12px}.tablehead h2{font-size:1.06rem}.tablehead p{font-size:.82rem;color:var(--mut);margin-top:3px}
+.tablewrap{overflow-x:auto;border-top:1px solid var(--line);max-height:70vh}
+table.data{width:100%;border-collapse:collapse;font-size:.84rem}table.data th,table.data td{padding:9px 12px;text-align:left;border-bottom:1px solid #edf2f2;vertical-align:top}
+table.data th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#4a636b;background:#f8fbfb;position:sticky;top:0;z-index:1;white-space:nowrap}
+table.data th button{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;display:inline-flex;gap:4px;align-items:center;padding:0}table.data td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.data small{display:block;color:var(--mut);font-size:.76rem;margin-top:2px}table.data tbody tr:hover{background:#f8fbfb}
+.innerTable{margin-top:4px}.innerTable table.data{font-size:.8rem}.innerTable table.data th{position:static}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:.8rem;white-space:nowrap}.badge .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff}.badge .dot .ico{width:13px;height:13px}
+.badge.enviado .dot{background:var(--good)}.badge.andamento .dot{background:var(--warning);color:#0b0b0b}.badge.nao .dot{background:#e3e8ea;color:#4f636b}
+.tel{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;white-space:nowrap}.tel a{color:var(--teal);font-weight:650;text-decoration:none}.tel a.wa{font-size:.72rem;border:1px solid #bfe3d0;background:#eef9f3;color:#126b43;border-radius:999px;padding:1px 8px}
+.linkbtn{color:var(--teal);font-weight:650;font-size:.82rem;padding:4px 6px;border-radius:6px}
+.tip{position:fixed;z-index:30;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px #0b292e26;border-radius:8px;padding:8px 10px;font-size:.8rem;min-width:150px;max-width:280px;color:var(--ink)}
+.tip .tt{color:var(--mut);font-size:.75rem;margin-bottom:4px;line-height:1.35}.tip .tr{display:flex;align-items:center;gap:8px;line-height:1.55}.tip .tr b{font-size:.9rem;min-width:2ch}.tip .key{width:12px;height:3px;border-radius:2px;flex:none}
+footer{padding:0 0 22px;display:flex;justify-content:space-between;color:#5e747b;font-size:.78rem;gap:10px}footer>span{display:flex;align-items:center;gap:10px}footer b{letter-spacing:.08em;color:#49646a}.footerline{height:13px;width:1px;background:#b6c7c8}
+dialog{width:min(760px,calc(100% - 26px));max-height:88vh;border:1px solid var(--line);border-radius:14px;padding:0;color:var(--ink);box-shadow:0 18px 70px #0b292e33}dialog::backdrop{background:#0b263b70}
+.dlgbody{padding:22px 24px}.dtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.xbtn{font-size:1.45rem;width:40px;height:40px;border-radius:8px;line-height:1;background:#f1f6f5}
+.dmeta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 4px;color:var(--mut);font-size:.88rem}
+.contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;background:#f6faf9;border:1px solid #e1ecea;border-radius:10px;padding:14px 16px;margin:14px 0}
+.contact dt{font-size:.75rem;color:var(--mut);font-weight:650}.contact dd{margin:2px 0 0;font-weight:650;overflow-wrap:anywhere}
+.summary{border:1px solid var(--line);border-radius:8px;margin-top:10px}.summary summary{cursor:pointer;padding:11px 13px;font-weight:650;color:#245654}.summary dl{margin:0;padding:0 13px 8px}
+.record{border-top:1px solid var(--line);padding:9px 0}.record dt{font-size:.86rem;color:#3b535e}.record dd{margin:3px 0 0;font-weight:650;overflow-wrap:anywhere}.unneeded{font-style:italic;color:#526a73;font-weight:450}
+#toast{position:fixed;z-index:40;bottom:18px;left:50%;transform:translateX(-50%);background:#183e43;color:white;padding:12px 18px;border-radius:8px;font-size:.9rem;width:max-content;max-width:calc(100% - 30px)}
+@media(max-width:1080px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis .hero-tile{grid-column:1/-1}}
+@media(max-width:950px){.wrapper{width:calc(100% - 40px)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.wrapper{width:calc(100% - 28px)}.brandbar{min-height:72px;gap:9px}.logos{gap:6px}.logos img{height:35px}.logos img+img{height:30px}.institution{padding-left:9px;font-size:.54rem;letter-spacing:.028em}.institution strong{font-size:.64rem}.help{padding:8px;min-width:38px;min-height:38px;justify-content:center}.help span{display:none}
+ .crumb{font-size:.73rem;padding:13px 0}.herotext{padding:18px 19px}.hero p{font-size:.88rem}.cardHead{padding:18px 17px 15px}.content{padding:17px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .tv{font-size:1.6rem}.tile.hero-tile .tv{font-size:2.6rem}
+ .filters,.filters label,.actions{width:100%}.filters select,.filters input{min-width:0;width:100%}.actions{justify-content:flex-start}
+ .mrow{grid-template-columns:104px minmax(0,1fr) 40px;gap:8px}.qrow{grid-template-columns:minmax(0,1fr) 52px}.qrow .qtext{grid-column:1/-1}.qleg,.qnum{grid-column:1/-1}
+ .contact{grid-template-columns:minmax(0,1fr)}footer{font-size:.72rem;flex-wrap:wrap}.chartHead,.tablehead{padding-left:16px;padding-right:16px}.chartBody{padding-left:16px;padding-right:16px}.legend,.qhead{padding-left:16px;padding-right:16px}}
+@media(max-width:490px){.institution{max-width:190px}footer>span:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="#conteudo" class="skip">Ir para o conteúdo</a>
+<header><div class="wrapper brandbar">
+ <div class="logos"><img src="img/brasao-para.webp" alt="Brasão do Estado do Pará"><img src="img/sespa.webp" alt="Símbolo da SESPA"></div>
+ <div class="institution"><strong>GOVERNO DO ESTADO DO PARÁ</strong><span>SECRETARIA ESTADUAL DE SAÚDE DO PARÁ</span><span>DEPARTAMENTO ESTADUAL DE ASSISTÊNCIA FARMACÊUTICA</span></div>
+ <div class="toplinks"><a class="help" href="./" aria-label="Ir para o formulário"><i data-icon="form"></i><span>Formulário</span></a><button type="button" class="help" id="sair" aria-label="Sair do painel" hidden><i data-icon="logout"></i><span>Sair</span></button></div>
+</div></header>
+<main class="wrapper" id="conteudo" tabindex="-1">
+ <nav class="crumb" aria-label="Localização"><i data-icon="home"></i><a href="./">Avaliação das CAFs municipais</a><i data-icon="chev"></i><b>Painel de acompanhamento</b></nav>
+ <section class="hero" aria-labelledby="titulo"><div class="herotext">
+  <div class="over light"><span class="dash"></span>Acesso da equipe</div>
+  <h1 id="titulo">Painel de acompanhamento</h1>
+  <p>Quem está respondendo a avaliação das CAFs, por município e por Região de Saúde, com os resultados de cada tema.</p>
+ </div></section>
+
+ <section id="login" class="card login" aria-labelledby="tLogin" hidden>
+  <div class="cardHead"><div class="cardHeadTop"><span class="iconBox"><i data-icon="lock"></i></span><div><div class="over">Acesso restrito</div><h2 id="tLogin">Entrar no painel</h2></div></div><p>Use o usuário e a senha da equipe.</p></div>
+  <form id="formLogin" class="content" novalidate>
+   <div class="fields">
+    <div class="field"><label class="lbl" for="usuario">Usuário</label><div class="boxinput"><i data-icon="user"></i><input id="usuario" name="usuario" autocomplete="username" autocapitalize="off" spellcheck="false" required></div></div>
+    <div class="field"><label class="lbl" for="senha">Senha</label><div class="boxinput"><i data-icon="lock"></i><input id="senha" name="senha" type="password" autocomplete="current-password" autocapitalize="off" required></div></div>
+   </div>
+   <div id="loginErr" aria-live="assertive"></div>
+   <div class="loginActions"><button class="primary" type="submit" id="btnEntrar"><i data-icon="login"></i>Entrar</button></div>
+  </form>
+ </section>
+
+ <section id="painel" aria-label="Painel" hidden>
+  <div class="toolbar">
+   <div class="filters" role="group" aria-label="Filtros">
+    <label>Região de Saúde<select id="fRegiao"><option value="">Todas as regiões</option></select></label>
+    <label>Situação<select id="fSituacao"><option value="">Todas</option><option value="enviado">Enviado</option><option value="andamento">Em andamento</option><option value="nao">Não iniciado</option></select></label>
+    <label>Buscar<input id="fBusca" type="search" placeholder="Município ou nome" autocomplete="off"></label>
+    <button type="button" class="quiet" id="limpar">Limpar filtros</button>
+   </div>
+   <div class="actions">
+    <span id="atualizado" class="stamp" aria-live="polite"></span>
+    <button type="button" class="secondary" id="atualizar"><i data-icon="refresh"></i>Atualizar</button>
+    <button type="button" class="primary" id="exportar"><i data-icon="download"></i>Baixar tudo (.xlsx)</button>
+   </div>
+  </div>
+  <div id="erroCarga"></div>
+  <div id="dash">
+   <section class="kpis" id="kpis" aria-label="Resumo"></section>
+   <div class="grid2">
+    <figure class="card" aria-labelledby="tReg">
+     <div class="chartHead"><div><h2 id="tReg">Cobertura por Região de Saúde</h2><p>Parte dos municípios de cada região que já enviou. Clique numa região para filtrar.</p></div><button type="button" class="tbtn" data-tabela="regioes"><i data-icon="table"></i><span>Ver tabela</span></button></div>
+     <div class="legend" aria-hidden="true"><span><i class="sw" style="background:var(--env)"></i>Enviado</span><span><i class="sw" style="background:var(--and)"></i>Em andamento</span><span><i class="sw track" style="background:var(--track)"></i>Não iniciado</span></div>
+     <div class="chartBody" id="regioes"></div>
+    </figure>
+    <figure class="card" aria-labelledby="tEvo">
+     <div class="chartHead"><div><h2 id="tEvo">Municípios com avaliação enviada</h2><p>Total acumulado por dia. Passe o mouse ou use as setas para ver cada dia.</p></div><button type="button" class="tbtn" data-tabela="evolucao"><i data-icon="table"></i><span>Ver tabela</span></button></div>
+     <div class="chartBody" id="evolucao"></div>
+     <div class="recentes"><h3 id="tRec">Últimos envios</h3><ol id="recentes" aria-labelledby="tRec"></ol></div>
+    </figure>
+   </div>
+   <section class="card" aria-labelledby="tTab" style="margin-bottom:16px">
+    <div class="tablehead"><div><h2 id="tTab">Quem está respondendo</h2><p id="contagem"></p></div></div>
+    <div class="tablewrap" id="tabela"></div>
+   </section>
+   <figure class="card" aria-labelledby="tTem">
+    <div class="chartHead"><div><h2 id="tTem">Resultados por tema</h2><p>Respostas das avaliações enviadas (a mais recente de cada município), dentro dos filtros.</p></div><button type="button" class="tbtn" data-tabela="temas"><i data-icon="table"></i><span>Ver tabela</span></button></div>
+    <div class="qhead"><label class="sr" for="fTema">Tema</label><select id="fTema"></select><div class="legend" id="legTema" aria-hidden="true" style="padding:0"></div></div>
+    <div class="chartBody" id="temas"></div>
+   </figure>
+  </div>
+ </section>
+</main>
+<footer class="wrapper"><span><b>SESPA</b><span class="footerline"></span>Assistência Farmacêutica</span><span>Painel de uso interno da equipe</span></footer>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlgbody"><div class="dtop"><div class="over"><span class="dash"></span>Município</div><button type="button" data-close aria-label="Fechar janela" class="xbtn">×</button></div><h2 id="dlgTitle"></h2><div id="dlgContent"></div></div></dialog>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="ann" class="sr" role="status" aria-live="polite"></div>
+<noscript>Ative o JavaScript no navegador para usar o painel.</noscript>
+<script src="js/config.js"></script>
+<script src="js/catalogo.js"></script>
+<script src="js/painel.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Dependencias e saidas
+node_modules/
+dist/
+
+# Segredos: login do painel (gerado por npm run senha) e variaveis locais
+src/Segredo.js
+.env
+.env.*
+
+# Credenciais do clasp, se alguem gerar uma local
+.clasprc.json
+
+# Sistema e editores
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+
+# IDs do projeto Apps Script e da planilha (ficam so nesta maquina)
+.clasp.json

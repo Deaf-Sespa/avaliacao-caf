@@ -1,0 +1,22 @@
+{
+  "name": "avaliacao-caf-municipal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Avaliação das CAFs municipais do Pará: formulário no GitHub Pages, respostas no Google Sheets (Apps Script) e painel de acompanhamento.",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node scripts/servidor.js",
+    "start": "node scripts/servidor.js",
+    "build": "node scripts/sincronizar.js",
+    "test": "node --test tests/regras.test.js tests/api.test.js",
+    "push": "node scripts/sincronizar.js && node scripts/enviar.js",
+    "implantar": "node scripts/implantar.js",
+    "senha": "node scripts/senha.js",
+    "logs": "clasp -u gestaoaf tail-logs",
+    "abrir": "clasp -u gestaoaf open-script"
+  }
+}
