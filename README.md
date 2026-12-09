@@ -89,7 +89,7 @@ O usuário aceita variações de acento, maiúsculas e símbolos (`Equipe/Teste`
 ## Manutenção
 
 - `npm run logs`: erros recentes do Web App.
-- Envios de teste (`"teste": true` na requisição) entram como **Teste**, ficam fora do painel e são apagados pela ação `limparTestes` (exige login).
+- Requisições com `"teste": true` (ações `andamento` e `enviar`) só ensaiam a gravação: validam as respostas, gravam uma linha **Teste** e a apagam na hora, sem consumir protocolo. Servem para conferir o Web App em produção sem sujar a planilha.
 - Depois de editar `docs/js/catalogo.js`, rode `npm test` e `npm run implantar` para o servidor validar com as mesmas regras.
 
 ## Privacidade

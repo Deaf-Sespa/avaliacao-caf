@@ -8,8 +8,8 @@
  *   { acao: 'enviar', envioId, rascunho, respostas }                    formulario
  *   { acao: 'entrar', usuario, senha }                                  painel
  *   { acao: 'dados', token }                                            painel
- *   { acao: 'limparTestes', token }                                     manutencao
- * A resposta e sempre JSON: { ok: true, ... } ou { ok: false, erro }.
+ * Com "teste": true, andamento e enviar so ensaiam a gravacao (a linha e
+ * apagada na hora). A resposta e sempre JSON: { ok: true, ... } ou { ok: false, erro }.
  */
 var TAMANHO_MAXIMO = 100000; // bytes do corpo; um envio completo tem ~10 kB
 
@@ -38,7 +38,6 @@ function rotear_(corpo) {
     case 'enviar': return receberEnvio_(corpo);
     case 'entrar': return entrar_(corpo);
     case 'dados': return comSessao_(corpo, lerDados_);
-    case 'limparTestes': return comSessao_(corpo, limparTestes_);
     default: return { ok: false, erro: 'Ação desconhecida.' };
   }
 }

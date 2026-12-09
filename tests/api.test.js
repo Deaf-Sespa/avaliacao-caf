@@ -99,23 +99,23 @@ test('andamento, envio, reenvio, login e leitura do painel', () => {
   assert.ok(d.andamento.every(a => a.situacao === 'Enviado' && a.etapa === 8 && a.progresso === 100));
 });
 
-test('envios de teste ficam fora do painel e são apagados', () => {
+test('envios de teste ensaiam a gravação sem deixar linhas', () => {
   const { post, tabela, props } = criarAmbiente();
   const t = post({ acao: 'enviar', teste: true, envioId: 'teste-0001', rascunho: 'teste-rasc-01', respostas: respostas({ 1: 'Marabá' }) });
+  assert.equal(t.ok, true, t.erro);
   assert.match(t.protocolo, /^TESTE-/);
-  assert.equal(post(andamento({ teste: true, rascunho: 'teste-rasc-02', municipio: 'Breves' })).ok, true);
-  const real = post({ acao: 'enviar', envioId: 'envio-0009', respostas: respostas({ 1: 'Marabá' }) });
-  assert.equal(real.protocolo, 'CAF-0001', 'teste não consome protocolo');
-  assert.equal(props.SEQ_PROTOCOLO, '1');
+  assert.equal(post({ acao: 'enviar', teste: true, envioId: 'teste-0002', respostas: respostas({ 72: '123' }) }).ok, false, 'teste também valida');
+  const a = post(andamento({ teste: true, rascunho: 'teste-rasc-02', municipio: 'Breves' }));
+  assert.equal(a.ok, true);
+  assert.equal(a.teste, true);
+  assert.equal(tabela('Respostas').length, 0);
+  assert.equal(tabela('Andamento').length, 0);
+  assert.equal(props.SEQ_PROTOCOLO, undefined, 'teste não consome protocolo');
 
-  const token = post({ acao: 'entrar', usuario: 'Equipe/Teste', senha: 'Café#123' }).token;
-  const d = post({ acao: 'dados', token });
-  assert.equal(d.respostas.length, 1);
-  assert.equal(d.andamento.length, 1);
-  assert.equal(post({ acao: 'limparTestes' }).sessao, false);
-  assert.equal(post({ acao: 'limparTestes', token }).removidas, 3);
-  assert.deepEqual(tabela('Respostas').map(l => l.Protocolo), ['CAF-0001']);
-  assert.deepEqual(tabela('Andamento').map(l => l['Situação']), ['Enviado']);
+  const real = post({ acao: 'enviar', envioId: 'envio-0009', respostas: respostas({ 1: 'Marabá' }) });
+  assert.equal(real.protocolo, 'CAF-0001');
+  post({ acao: 'enviar', teste: true, envioId: 'teste-0003', respostas: respostas({ 1: 'Marabá' }) });
+  assert.deepEqual(tabela('Respostas').map(l => [l.Protocolo, l['Situação']]), [['CAF-0001', 'Vigente']], 'teste não substitui envio real');
 });
 
 test('limite de tentativas de login', () => {

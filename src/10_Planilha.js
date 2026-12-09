@@ -136,11 +136,12 @@ function receberEnvio_(corpo) {
       }
     }
     var agora = new Date();
-    var protocolo = teste ? 'TESTE-' + Utilities.getUuid().slice(0, 6).toUpperCase() : proximoProtocolo_(linhas, mapa);
+    if (teste) return ensaiar_(aba, mapa, agora);
+    var protocolo = proximoProtocolo_(linhas, mapa);
     var linha = linhaVazia_(mapa);
     por_(linha, mapa, COL.protocolo, protocolo);
     por_(linha, mapa, COL.recebido, agora);
-    por_(linha, mapa, COL.situacao, teste ? SITUACAO.teste : SITUACAO.vigente);
+    por_(linha, mapa, COL.situacao, SITUACAO.vigente);
     por_(linha, mapa, COL.municipio, txt_(a[1]));
     por_(linha, mapa, COL.regiao, txt_(a[2]));
     Object.keys(PESSOA_COL).forEach(function (n) { por_(linha, mapa, COL[PESSOA_COL[n]], txt_(a[n])); });
@@ -148,12 +149,27 @@ function receberEnvio_(corpo) {
     por_(linha, mapa, COL.rascunho, txt_(rascunho));
     perguntasPlanilha_().forEach(function (n) { por_(linha, mapa, CATALOGO.rotuloColuna(n), valorCelula_(n, a)); });
     aba.appendRow(linha);
-    marcarAndamentoEnviado_(rascunho, a, protocolo, agora, teste);
+    marcarAndamentoEnviado_(rascunho, a, protocolo, agora);
     SpreadsheetApp.flush();
     return { ok: true, protocolo: protocolo, recebidoEm: agora.toISOString() };
   } finally {
     trava.releaseLock();
   }
+}
+// Teste de ponta a ponta ("teste": true): grava uma linha "Teste" e a apaga
+// em seguida, dentro da trava. Prova que o Web App consegue escrever na aba
+// sem deixar nada na planilha nem consumir protocolo.
+function ensaiar_(aba, mapa, agora) {
+  var linha = linhaVazia_(mapa);
+  por_(linha, mapa, COL.protocolo, 'TESTE');
+  por_(linha, mapa, COL.recebido, agora);
+  por_(linha, mapa, COL.situacao, SITUACAO.teste);
+  aba.appendRow(linha);
+  var gravada = aba.getLastRow();
+  var ok = cel_(aba.getRange(gravada, 1, 1, mapa._n).getValues()[0], mapa, COL.situacao) === SITUACAO.teste;
+  if (ok) aba.deleteRow(gravada);
+  SpreadsheetApp.flush();
+  return { ok: ok, teste: true, protocolo: 'TESTE-' + Utilities.getUuid().slice(0, 6).toUpperCase(), recebidoEm: agora.toISOString() };
 }
 // CAF-0001, CAF-0002... O contador fica nas propriedades do script, mas o
 // maior protocolo ja gravado tambem conta (o contador nunca volta atras).
@@ -186,18 +202,19 @@ function valoresAndamento_(mapa, d) {
 function registrarAndamento_(corpo) {
   var rascunho = idValido_(corpo.rascunho), municipio = CATALOGO.municipioOficial(corpo.municipio);
   if (!rascunho || !municipio) return { ok: false, erro: 'Andamento incompleto.' };
-  var etapa = inteiro_(corpo.etapa, 1, 8), teste = corpo.teste === true;
+  var etapa = inteiro_(corpo.etapa, 1, 8);
 
   var trava = LockService.getScriptLock();
   if (!trava.tryLock(10000)) return { ok: false, erro: 'O servidor está ocupado.' };
   try {
     var t = aba_(ABA_ANDAMENTO, colunasAndamento_()), aba = t.aba, mapa = t.mapa;
+    if (corpo.teste === true) return ensaiar_(aba, mapa, new Date());
     var linha = acharLinha_(aba, mapa, COL.rascunho, rascunho);
     var anterior = linha ? aba.getRange(linha, 1, 1, mapa._n).getValues()[0] : null;
     // Aviso atrasado da tela de revisao chegando depois do envio: ignora.
     if (anterior && cel_(anterior, mapa, COL.situacao) === SITUACAO.enviado && etapa === 8) return { ok: true };
     gravarLinha_(aba, linha, valoresAndamento_(mapa, {
-      rascunho: rascunho, atualizado: new Date(), situacao: teste ? SITUACAO.teste : SITUACAO.preenchendo,
+      rascunho: rascunho, atualizado: new Date(), situacao: SITUACAO.preenchendo,
       municipio: municipio, regiao: curto_(corpo.regiao), nome: curto_(corpo.nome), cargo: curto_(corpo.cargo),
       funcao: curto_(corpo.funcao), unidade: curto_(corpo.unidade), telefone: CATALOGO.formatarTelefone(curto_(corpo.telefone)),
       etapa: etapa, progresso: inteiro_(corpo.progresso, 0, 100),
@@ -209,11 +226,11 @@ function registrarAndamento_(corpo) {
   }
 }
 // Chamado dentro da trava do envio.
-function marcarAndamentoEnviado_(rascunho, a, protocolo, agora, teste) {
+function marcarAndamentoEnviado_(rascunho, a, protocolo, agora) {
   var t = aba_(ABA_ANDAMENTO, colunasAndamento_());
   var linha = rascunho ? acharLinha_(t.aba, t.mapa, COL.rascunho, rascunho) : 0;
   gravarLinha_(t.aba, linha, valoresAndamento_(t.mapa, {
-    rascunho: rascunho, atualizado: agora, situacao: teste ? SITUACAO.teste : SITUACAO.enviado,
+    rascunho: rascunho, atualizado: agora, situacao: SITUACAO.enviado,
     municipio: a[1], regiao: a[2], nome: a[68], cargo: a[69], funcao: a[70], unidade: a[71], telefone: a[72],
     etapa: 8, progresso: 100, protocolo: protocolo
   }));
@@ -259,24 +276,4 @@ function lerAndamento_() {
       protocolo: texto_(cel_(l, mapa, COL.protocoloEnvio))
     });
   });
-}
-
-// ---- manutencao ------------------------------------------------------------
-// Apaga as linhas marcadas "Teste" nas duas abas (usado pelo teste de ponta a ponta).
-function limparTestes_() {
-  var trava = LockService.getScriptLock();
-  if (!trava.tryLock(25000)) return { ok: false, erro: 'O servidor está ocupado.' };
-  try {
-    var removidas = 0;
-    [[ABA_RESPOSTAS, colunasRespostas_()], [ABA_ANDAMENTO, colunasAndamento_()]].forEach(function (x) {
-      var t = aba_(x[0], x[1]), linhas = lerTabela_(t.aba, t.mapa);
-      for (var i = linhas.length - 1; i >= 0; i--) {
-        if (cel_(linhas[i], t.mapa, COL.situacao) === SITUACAO.teste) { t.aba.deleteRow(i + 2); removidas++; }
-      }
-    });
-    SpreadsheetApp.flush();
-    return { ok: true, removidas: removidas };
-  } finally {
-    trava.releaseLock();
-  }
 }
