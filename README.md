@@ -73,7 +73,13 @@ npm run senha -- "<usuário>" "<senha>"   # gera src/Segredo.js (só na primeira
 npm run implantar                        # build + envio + nova versão do Web App (a URL não muda)
 ```
 
-Na primeira implantação, autorize o script com a conta dona da planilha: abra a planilha e use o menu **Avaliação CAF → Autorizar e configurar** (ou, no editor do Apps Script, selecione a função **configurar** e clique em **Executar**). Na tela do Google, escolha a conta, clique em **Avançado → Acessar (não seguro)**, marque todas as permissões e clique em **Permitir**. Isso formata a planilha e libera o Web App para gravar nela. Enquanto o script não for autorizado, o Web App responde **403 “Acesso negado”** e `npm run verificar` falha.
+Na primeira implantação, autorize o script com a **conta que implantou** (a dona da planilha):
+
+1. Abra uma janela anônima e entre **somente** com essa conta. Com várias contas abertas, o Google pode autorizar a conta errada.
+2. Abra a planilha → **Extensões → Apps Script**, selecione a função **configurar** e clique em **Executar**.
+3. Na tela do Google, escolha a conta, clique em **Avançado → Acessar (não seguro)**, marque as caixas de permissão que aparecerem e clique em **Continuar**. O registro de execução termina com “Planilha pronta”.
+
+Isso formata a planilha e libera o Web App para gravar nela. Para conferir, abra o endereço do Web App (`webApp` em `implantacao.json`): deve aparecer `{"ok":true,…}`. Enquanto a conta que implantou não autorizar, o Web App responde **403 “Acesso negado”** e `npm run verificar` falha. O projeto pede uma única permissão (planilhas), fixada em `src/appsscript.json`.
 
 Em seguida, publique as páginas: faça commit de `docs/js/config.js` (gerado com o endereço do Web App) e envie ao GitHub. O GitHub Pages serve a pasta `docs/` da branch `main`.
 

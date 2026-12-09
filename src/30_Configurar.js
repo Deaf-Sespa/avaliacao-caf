@@ -1,19 +1,17 @@
 /*
  * 30_Configurar.js - preparo da planilha.
  *
- * Rode configurar() UMA VEZ e autorize o acesso: pelo menu da planilha
- * (Avaliação CAF > Autorizar e configurar) ou no editor do Apps Script
- * (selecione "configurar" e clique em Executar). Isso libera o Web App para
+ * Rode configurar() UMA VEZ no editor do Apps Script (selecione "configurar"
+ * e clique em Executar) e autorize o acesso. Isso libera o Web App para
  * gravar nesta planilha. Rodar de novo e seguro: so reaplica a formatacao.
+ *
+ * O projeto pede uma unica permissao (planilhas, fixada em appsscript.json).
+ * O Web App so funciona com TODAS as permissoes do projeto concedidas; por
+ * isso nao ha menu na planilha (menus exigiriam uma segunda permissao).
  */
 var NOME_PLANILHA = 'Avaliação das CAFs municipais — Respostas';
 var COR_CABECALHO = '#0d5759';
 var AVISO_TITULOS = 'Títulos usados pelo formulário: não renomeie';
-
-// Menu na planilha, para autorizar e configurar sem abrir o editor.
-function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Avaliação CAF').addItem('Autorizar e configurar', 'configurar').addToUi();
-}
 
 function configurar() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
